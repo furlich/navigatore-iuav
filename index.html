@@ -181,7 +181,7 @@
 
   <section id="sec-matrix">
     <h2>Autori × categorie</h2>
-    <p class="desc">Numero di progetti con piante accessibili per autore e categoria. La tabella mostra sempre tutti gli autori e tutte le categorie (rispetta solo periodo, opzioni e autori esclusi). Clicca una casella, il nome di un autore o l'intestazione di una categoria: il riepilogo dei progetti si apre a destra.</p>
+    <p class="desc">Numero di progetti con piante accessibili per autore e categoria. La tabella mostra sempre tutti gli autori e tutte le categorie (rispetta solo periodo, opzioni e autori esclusi). Clicca una casella, il nome di un autore o l'intestazione di una categoria: il riepilogo dei progetti si apre a destra e l'elenco «Progetti» qui sotto mostra solo quelli. Chiudi il riepilogo (×) per tornare a vederli tutti.</p>
     <div class="mxwrap">
       <div class="tablewrap"><table class="matrix" id="matrix"></table></div>
       <aside class="mxpanel" id="mxpanel"></aside>
@@ -359,9 +359,15 @@ function catSelect(p) {
   return `<select data-setcat="${p.id}" class="${store.cat[p.id] ? 'changed' : ''}" title="Correggi la categoria">${CATS.map(x => `<option value="${x.k}" ${x.k === c ? 'selected' : ''}>${esc(x.l)}</option>`).join('')}</select>`;
 }
 
+function gridList() {
+  if (!mx.a && !mx.c) return current;
+  return matrixList().filter(p => (!mx.a || p.a[0] === mx.a) && (!mx.c || catOf(p) === mx.c));
+}
 function renderGrid(list) {
   const sorted = [...list].sort((a, b) => a.a[0].localeCompare(b.a[0], 'it') || (a.y || 9999) - (b.y || 9999));
-  $('proj-title').textContent = `Progetti (${list.length})`;
+  $('proj-title').innerHTML = (mx.a || mx.c)
+    ? `Progetti (${list.length}) <span class="active-filter" style="font-size:0.8rem;font-weight:400;vertical-align:middle">selezione dalla tabella: ${esc(mx.a && mx.c ? mx.a + ' — ' + catLabel[mx.c] : (mx.a || catLabel[mx.c]))}<button data-mxclose title="Mostra tutti i progetti">✕</button></span>`
+    : `Progetti (${list.length})`;
   if (!list.length) { $('grid').innerHTML = '<div class="empty">Nessun progetto con questi filtri.</div>'; $('more').innerHTML = ''; return; }
   $('grid').innerHTML = sorted.slice(0, st.limit).map(p => {
     const im = firstImg(p);
@@ -402,7 +408,7 @@ function renderAuthors() {
 let current = [];
 function render() {
   current = DATA.filter(p => baseFilter(p));
-  renderChips(); renderKpis(current); renderMatrix(); renderGrid(current); renderAuthors();
+  renderChips(); renderKpis(current); renderMatrix(); renderGrid(gridList()); renderAuthors();
 }
 
 function openProject(id) {
@@ -428,7 +434,7 @@ document.addEventListener('click', e => {
     else if (m.dataset.mxauth) { mx.a = (mx.a === m.dataset.mxauth && !mx.c) ? null : m.dataset.mxauth; mx.c = null; }
     else if (m.dataset.mxcol) { mx.c = (mx.c === m.dataset.mxcol && !mx.a) ? null : m.dataset.mxcol; mx.a = null; }
     else { mx.a = mx.c = null; }
-    renderMatrix(); return;
+    st.limit = 60; renderMatrix(); renderGrid(gridList()); return;
   }
   const t = e.target.closest('[data-per],[data-cat],[data-auth],[data-open],[data-close],[data-clear],#btn-more');
   if (!t) { if (e.target === $('modal-bg')) $('modal-bg').classList.remove('open'); return; }
@@ -440,11 +446,11 @@ document.addEventListener('click', e => {
     else st.cats.has(k) ? st.cats.delete(k) : st.cats.add(k);
     st.limit = 60; render();
   }
-  else if (t.dataset.auth !== undefined && t.dataset.auth !== '') { st.author = t.dataset.auth; $('author-sel').value = st.author; st.limit = 60; render(); $('sec-projects').scrollIntoView({ behavior: 'smooth' }); }
+  else if (t.dataset.auth !== undefined && t.dataset.auth !== '') { mx.a = mx.c = null; st.author = t.dataset.auth; $('author-sel').value = st.author; st.limit = 60; render(); $('sec-projects').scrollIntoView({ behavior: 'smooth' }); }
   else if (t.dataset.open) openProject(t.dataset.open);
   else if (t.dataset.close !== undefined) $('modal-bg').classList.remove('open');
   else if (t.dataset.clear === 'author') { st.author = ''; $('author-sel').value = ''; render(); }
-  else if (t.id === 'btn-more') { st.limit += 60; renderGrid(current); }
+  else if (t.id === 'btn-more') { st.limit += 60; renderGrid(gridList()); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal-bg').classList.remove('open'); });
 document.addEventListener('change', e => {
