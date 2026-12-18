@@ -51,7 +51,8 @@
   .chip.on .n { color: #c9d1da; }
   .chip.warn.on { background: var(--warn); border-color: var(--warn); }
   .chip.dim { opacity: 0.45; }
-  #cat-chips, #period-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 0; min-width: 0; }
+  #cat-chips, #period-chips { display: flex; flex-wrap: wrap; gap: 3px 6px; flex: 1 1 0; min-width: 0; }
+  .frow:has(#period-chips) { margin-bottom: 16px; }
   .check { display: inline-flex; gap: 6px; align-items: center; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
   .active-filter { background: var(--accent-soft); border: 1px solid #c3d4e6; color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; }
   .active-filter button { border: 0; background: none; cursor: pointer; color: var(--accent); padding: 0 0 0 4px; }
