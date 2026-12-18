@@ -441,7 +441,7 @@ function openProject(id) {
     ${p.nd ? `<div class="note">${esc(p.nd)}</div>` : ''}
     <div style="margin-top:8px"><a href="${REC(p.id)}" target="_blank" rel="noopener">Scheda del progetto nel catalogo IUAV ↗</a></div>
     <div class="plans">${p.p.map(q => `<div class="plan">
-      <div class="pimg">${q.i ? `<a href="${IIIF(q.i)}/full/2400,/0/default.jpg" target="_blank" rel="noopener" title="Apri l'immagine ad alta risoluzione"><img loading="lazy" src="${IIIF(q.i)}/full/600,/0/default.jpg" alt=""></a>` : '<span class="noimg">anteprima non disponibile</span>'}</div>
+      <div class="pimg">${q.i ? `<img loading="lazy" src="${IIIF(q.i)}/full/600,/0/default.jpg" alt="">` : '<span class="noimg">anteprima non disponibile</span>'}</div>
       <div class="pinfo"><div class="pt">${esc(q.t)}</div><div class="cctx">${esc([q.d, q.sc ? 'scala ' + q.sc : '', q.n > 1 ? q.n + ' immagini' : '', q.ty && q.ty !== 'Disegno' ? q.ty : ''].filter(Boolean).join(' · '))}</div>
       <div class="pl"><a href="${REC(q.id)}" target="_blank" rel="noopener">scheda ↗</a>${q.m ? `<a href="${VIEWER(q.m, q.id)}" target="_blank" rel="noopener">visualizzatore IUAV ↗</a>` : ''}${q.i ? `<a href="${IIIF(q.i)}/full/max/0/default.jpg" target="_blank" rel="noopener">immagine originale ↗</a>` : ''}</div></div></div>`).join('')}</div>`;
   $('modal-bg').classList.add('open');
